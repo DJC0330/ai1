@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>瞬绘AI - 视觉驱动的实时互动平台 | 高保真原型</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#722ed1',
+                        secondary: '#9254de',
+                        accent: '#b37feb',
+                        dark: '#1f2937',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .scrollbar-hide {
+                -ms-overflow-style: none;
+                scrollbar-width: none;
+            }
+            .scrollbar-hide::-webkit-scrollbar {
+                display: none;
+            }
+            .animate-float {
+                animation: float 3s ease-in-out infinite;
+            }
+            @keyframes float {
+                0%, 100% { transform: translateY(0px); }
+                50% { transform: translateY(-10px); }
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen font-sans">
+    <!-- 导航栏 -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center cursor-pointer" onclick="showPage('home')">
+                        <div class="w-10 h-10 bg-gradient-to-r from-primary to-secondary rounded-lg flex items-center justify-center text-white font-bold text-xl">
+                            🎨
+                        </div>
+                        <span class="ml-2 text-xl font-bold text-gray-900">瞬绘AI</span>
+                    </div>
+                    <div class="hidden sm:ml-10 sm:flex sm:space-x-8">
+                        <a href="#" class="border-primary text-primary border-b-2 px-1 pt-1 inline-flex items-center text-sm font-medium" onclick="showPage('home')">
+                            <i class="fa fa-home mr-1"></i> 首页
+                        </a>
+                        <a href="#" class="border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 border-b-2 px-1 pt-1 inline-flex items-center text-sm font-medium" onclick="showPage('create')">
+                            <i class="fa fa-paint-brush mr-1"></i> 创作
+                        </a>
+                        <a href="#" class="border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 border-b-2 px-1 pt-1 inline-flex items-center text-sm font-medium" onclick="showPage('community')">
+                            <i class="fa fa-users mr-1"></i> 社区
+                        </a>
+                    </div>
+                </div>
+                <div class="flex items-center">
+                    <button class="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-lg font-medium mr-3 transition-all transform hover:scale-105" onclick="showPage('create')">
+                        <i class="fa fa-plus mr-1"></i> 开始创作
+                    </button>
+                    <div class="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center cursor-pointer" onclick="showPage('profile')">
+                        <i class="fa fa-user text-gray-500"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 首页 -->
+    <div id="home-page" class="page">
+        <!-- 英雄区 -->
+        <div class="bg-gradient-to-r from-primary/10 to-secondary/10 py-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <h1 class="text-[clamp(2rem,5vw,3.5rem)] font-bold text-gray-900 leading-tight mb-6">
+                            用对话<br>创造独一无二的视觉内容
+                        </h1>
+                        <p class="text-lg text-gray-600 mb-8 max-w-lg">
+                            上传图片，用自然语言和AI对话，实时生成你想要的效果，支持多人协同创作，分享你的创意。<br>
+                            <span class="text-primary font-medium mt-2 block">👉 就像和修图师对话一样："帮我把眼睛p大一点，鱼尾纹减少一点，背景换成海边"</span>
+                        </p>
+                        <div class="flex flex-wrap gap-4">
+                            <button class="bg-primary hover:bg-primary/90 text-white px-8 py-3 rounded-lg font-medium text-lg transition-all transform hover:scale-105 shadow-lg shadow-primary/20" onclick="showPage('create')">
+                                免费开始创作
+                            </button>
+                            <button class="bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 px-8 py-3 rounded-lg font-medium text-lg transition-all" onclick="showPage('community')">
+                                浏览社区作品
+                            </button>
+                        </div>
+                        <div class="mt-8 flex items-center text-sm text-gray-500">
+                            <div class="flex -space-x-2 mr-3">
+                                <div class="w-8 h-8 rounded-full bg-pink-100 border-2 border-white flex items-center justify-center text-xs">A</div>
+                                <div class="w-8 h-8 rounded-full bg-blue-100 border-2 border-white flex items-center justify-center text-xs">B</div>
+                                <div class="w-8 h-8 rounded-full bg-green-100 border-2 border-white flex items-center justify-center text-xs">C</div>
+                                <div class="w-8 h-8 rounded-full bg-yellow-100 border-2 border-white flex items-center justify-center text-xs">+1k</div>
+                            </div>
+                            <span>已有超过10,000+用户使用瞬绘AI创作</span>
+                        </div>
+                    </div>
+                    <div class="relative">
+                        <div class="bg-white p-3 rounded-2xl shadow-2xl animate-float">
+                            <img src="https://picsum.photos/seed/aiart1/600/400" alt="AI创作示例" class="rounded-xl w-full">
+                            <div class="p-3">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center">
+                                        <div class="w-8 h-8 bg-purple-100 rounded-full mr-2"></div>
+                                        <span class="text-sm font-medium">用户8732</span>
+                                    </div>
+                                    <div class="flex items-center text-sm text-gray-500">
+                                        <i class="fa fa-heart mr-1 text-red-500"></i> 2.3k
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="absolute -bottom-6 -left-6 bg-white p-2 rounded-xl shadow-lg w-32 h-32">
+                            <img src="https://picsum.photos/seed/aiart2/200/200" alt="AI生成" class="rounded-lg w-full h-full object-cover">
+                        </div>
+                        <div class="absolute -top-4 -right-4 bg-white p-2 rounded-xl shadow-lg w-28 h-28">
+                            <img src="https://picsum.photos/seed/aiart3/200/200" alt="AI生成" class="rounded-lg w-full h-full object-cover">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 核心功能 -->
+        <div class="py-16 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <h2 class="text-3xl font-bold text-gray-900 mb-4">强大功能，简单操作</h2>
+                    <p class="text-lg text-gray-600 max-w-2xl mx-auto">不需要复杂的专业知识，只需要用自然语言描述，就能创造出专业级的视觉内容</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="bg-gray-50 p-8 rounded-2xl hover:shadow-lg transition-all hover:-translate-y-1">
+                        <div class="w-14 h-14 bg-primary/10 rounded-xl flex items-center justify-center text-primary text-2xl mb-6">
+                            <i class="fa fa-comments"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">视觉对话交互</h3>
+                        <p class="text-gray-600">上传图片后用自然语言描述修改需求，AI实时理解并生成结果，支持多轮迭代修改，直到你满意为止。</p>
+                    </div>
+                    <div class="bg-gray-50 p-8 rounded-2xl hover:shadow-lg transition-all hover:-translate-y-1">
+                        <div class="w-14 h-14 bg-primary/10 rounded-xl flex items-center justify-center text-primary text-2xl mb-6">
+                            <i class="fa fa-users"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">多人协同创作</h3>
+                        <p class="text-gray-600">支持最多8人同时接力创作一张图，和朋友一起脑洞大开，创造独一无二的创意内容。</p>
+                    </div>
+                    <div class="bg-gray-50 p-8 rounded-2xl hover:shadow-lg transition-all hover:-translate-y-1">
+                        <div class="w-14 h-14 bg-primary/10 rounded-xl flex items-center justify-center text-primary text-2xl mb-6">
+                            <i class="fa fa-magic"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">风格一致保证</h3>
+                        <p class="text-gray-600">三层锁定机制保证生成内容的风格和结构一致性，无论修改多少次，都不会偏离你想要的效果。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 热门作品 -->
+        <div class="py-16 bg-gray-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center mb-8">
+                    <h2 class="text-3xl font-bold text-gray-900">热门创作作品</h2>
+                    <button class="text-primary hover:text-primary/80 font-medium flex items-center" onclick="showPage('community')">
+                        查看全部 <i class="fa fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all cursor-pointer group">
+                        <div class="aspect-square overflow-hidden">
+                            <img src="https://picsum.photos/seed/art1/400/400" alt="作品" class="w-full h-full object-cover group-hover:scale-105 transition-all duration-300">
+                        </div>
+                        <div class="p-4">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center">
+                                    <div class="w-8 h-8 rounded-full bg-gray-200 mr-2"></div>
+                                    <span class="text-sm font-medium">小设计师</span>
+                                </div>
+                                <div class="text-sm text-gray-500 flex items-center">
+                                    <i class="fa fa-heart mr-1 text-red-500"></i> 1.2k
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all cursor-pointer group">
+                        <div class="aspect-square overflow-hidden">
+                            <img src="https://picsum.photos/seed/art2/400/400" alt="作品" class="w-full h-full object-cover group-hover:scale-105 transition-all duration-300">
+                        </div>
+                        <div class="p-4">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center">
+                                    <div class="w-8 h-8 rounded-full bg-gray-200 mr-2"></div>
+                                    <span class="text-sm font-medium">创意达人</span>
+                                </div>
+                                <div class="text-sm text-gray-500 flex items-center">
+                                    <i class="fa fa-heart mr-1 text-red-500"></i> 3.5k
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all cursor-pointer group">
+                        <div class="aspect-square overflow-hidden">
+                            <img src="https://picsum.photos/seed/art3/400/400" alt="作品" class="w-full h-full object-cover group-hover:scale-105 transition-all duration-300">
+                        </div>
+                        <div class="p-4">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center">
+                                    <div class="w-8 h-8 rounded-full bg-gray-200 mr-2"></div>
+                                    <span class="text-sm font-medium">AI艺术家</span>
+                                </div>
+                                <div class="text-sm text-gray-500 flex items-center">
+                                    <i class="fa fa-heart mr-1 text-red-500"></i> 2.8k
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all cursor-pointer group">
+                        <div class="aspect-square overflow-hidden">
+                            <img src="https://picsum.photos/seed/art4/400/400" alt="作品" class="w-full h-full object-cover group-hover:scale-105 transition-all duration-300">
+                        </div>
+                        <div class="p-4">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center">
+                                    <div class="w-8 h-8 rounded-full bg-gray-200 mr-2"></div>
+                                    <span class="text-sm font-medium">设计爱好者</span>
+                                </div>
+                                <div class="text-sm text-gray-500 flex items-center">
+                                    <i class="fa fa-heart mr-1 text-red-500"></i> 4.1k
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 创作页面 -->
+    <div id="create-page" class="page hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold text-gray-900">AI创作实验室</h2>
+                <div class="flex gap-3">
+                    <button class="border border-gray-300 hover:bg-gray-50 text-gray-700 px-4 py-2 rounded-lg font-medium transition-all">
+                        <i class="fa fa-history mr-1"></i> 历史版本
+                    </button>
+                    <button class="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-lg font-medium transition-all">
+                        <i class="fa fa-download mr-1"></i> 保存作品
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- 左侧内容区 -->
+                <div class="lg:col-span-8 space-y-6">
+                    <!-- 上传/生成区域 -->
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <div id="upload-area" class="border-2 border-dashed border-gray-300 rounded-xl p-12 text-center cursor-pointer hover:border-primary transition-all" onclick="document.getElementById('file-upload').click()">
+                            <input type="file" id="file-upload" class="hidden" accept="image/*" onchange="handleImageUpload(this)">
+                            <div class="w-20 h-20 bg-gray-100 rounded-full mx-auto mb-4 flex items-center justify-center text-3xl text-gray-400">
+                                <i class="fa fa-cloud-upload"></i>
+                            </div>
+                            <h3 class="text-lg font-medium text-gray-900 mb-2">上传图片开始创作</h3>
+                            <p class="text-gray-500 mb-4">支持JPG、PNG格式，文件大小不超过10MB</p>
+                            <button class="bg-primary hover:bg-primary/90 text-white px-6 py-2 rounded-lg font-medium">
+                                选择图片
+                            </button>
+                        </div>
+
+                        <div id="editor-area" class="hidden">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                                <div>
+                                    <div class="text-sm font-medium text-gray-700 mb-2">原图</div>
+                                    <div class="border border-gray-200 rounded-lg overflow-hidden">
+                                        <img id="original-image" src="" alt="原图" class="w-full">
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-medium text-gray-700 mb-2 flex justify-between items-center">
+                                        <span>生成结果</span>
+                                        <span class="text-xs text-green-500 flex items-center">
+                                            <i class="fa fa-spinner fa-spin mr-1"></i> 生成中...
+                                        </span>
+                                    </div>
+                                    <div class="border border-gray-200 rounded-lg overflow-hidden">
+                                        <img id="generated-image" src="" alt="生成结果" class="w-full">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <button class="border border-gray-300 hover:bg-gray-50 text-gray-700 px-4 py-2 rounded-lg font-medium transition-all text-sm">
+                                    <i class="fa fa-exchange mr-1"></i> 对比图片
+                                </button>
+                                <button class="border border-gray-300 hover:bg-gray-50 text-gray-700 px-4 py-2 rounded-lg font-medium transition-all text-sm">
+                                    <i class="fa fa-refresh mr-1"></i> 重新生成
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 对话输入区 -->
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <div class="text-sm font-medium text-gray-700 mb-3">用自然语言描述你的修改需求</div>
+                        <div class="space-y-3 mb-4 max-h-60 overflow-y-auto scrollbar-hide">
+                            <div class="flex gap-3">
+                                <div class="w-8 h-8 rounded-full bg-primary flex-shrink-0 flex items-center justify-center text-white">
+                                    <i class="fa fa-user"></i>
+                                </div>
+                                <div class="bg-gray-100 rounded-2xl rounded-tl-none px-4 py-3 max-w-lg">
+                                    帮我把眼睛p大一点，鱼尾纹减少一点，背景换成海边
+                                </div>
+                            </div>
+                            <div class="flex gap-3">
+                                <div class="w-8 h-8 rounded-full bg-purple-100 flex-shrink-0 flex items-center justify-center text-primary">
+                                    AI
+                                </div>
+                                <div class="bg-primary/10 rounded-2xl rounded-tr-none px-4 py-3 max-w-lg">
+                                    好的，我已经理解你的需求啦😊 正在帮你修图：放大双眼20%，淡化鱼尾纹，背景替换为夏日海边场景，保留原图的光线和肤色，稍等2秒哦~
+                                </div>
+                            </div>
+                            <div class="flex gap-3">
+                                <div class="w-8 h-8 rounded-full bg-primary flex-shrink-0 flex items-center justify-center text-white">
+                                    <i class="fa fa-user"></i>
+                                </div>
+                                <div class="bg-gray-100 rounded-2xl rounded-tl-none px-4 py-3 max-w-lg">
+                                    再帮我把头发染成浅棕色，加个微笑的表情
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex gap-3">
+                            <input type="text" placeholder="输入你想要的修改效果，比如：把猫换成狗、背景虚化、更亮一点..." class="flex-1 border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                            <button class="bg-primary hover:bg-primary/90 text-white px-6 py-3 rounded-lg font-medium transition-all">
+                                <i class="fa fa-paper-plane"></i>
+                            </button>
+                        </div>
+                        <div class="mt-3 flex flex-wrap gap-2">
+                            <span class="text-xs bg-gray-100 hover:bg-gray-200 px-3 py-1 rounded-full cursor-pointer transition-all">更亮一点</span>
+                            <span class="text-xs bg-gray-100 hover:bg-gray-200 px-3 py-1 rounded-full cursor-pointer transition-all">背景虚化</span>
+                            <span class="text-xs bg-gray-100 hover:bg-gray-200 px-3 py-1 rounded-full cursor-pointer transition-all">改成动漫风格</span>
+                            <span class="text-xs bg-gray-100 hover:bg-gray-200 px-3 py-1 rounded-full cursor-pointer transition-all">变成水墨画</span>
+                            <span class="text-xs bg-gray-100 hover:bg-gray-200 px-3 py-1 rounded-full cursor-pointer transition-all">增加细节</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右侧功能区 -->
+                <div class="lg:col-span-4 space-y-6">
+                    <!-- 风格选择 -->
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <div class="text-lg font-medium text-gray-900 mb-4">风格选择</div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="border border-primary bg-primary/5 rounded-lg p-3 cursor-pointer text-center">
+                                <div class="w-full aspect-square rounded-md overflow-hidden mb-2">
+                                    <img src="https://picsum.photos/seed/style1/100/100" alt="写实风格" class="w-full h-full object-cover">
+                                </div>
+                                <div class="text-sm font-medium">写实风格</div>
+                            </div>
+                            <div class="border border-gray-200 hover:border-primary rounded-lg p-3 cursor-pointer text-center">
+                                <div class="w-full aspect-square rounded-md overflow-hidden mb-2">
+                                    <img src="https://picsum.photos/seed/style2/100/100" alt="动漫风格" class="w-full h-full object-cover">
+                                </div>
+                                <div class="text-sm font-medium">动漫风格</div>
+                            </div>
+                            <div class="border border-gray-200 hover:border-primary rounded-lg p-3 cursor-pointer text-center">
+                                <div class="w-full aspect-square rounded-md overflow-hidden mb-2">
+                                    <img src="https://picsum.photos/seed/style3/100/100" alt="赛博朋克" class="w-full h-full object-cover">
+                                </div>
+                                <div class="text-sm font-medium">赛博朋克</div>
+                            </div>
+                            <div class="border border-gray-200 hover:border-primary rounded-lg p-3 cursor-pointer text-center">
+                                <div class="w-full aspect-square rounded-md overflow-hidden mb-2">
+                                    <img src="https://picsum.photos/seed/style4/100/100" alt="水墨风格" class="w-full h-full object-cover">
+                                </div>
+                                <div class="text-sm font-medium">水墨风格</div>
+                            </div>
+                        </div>
+                        <button class="w-full mt-3 text-primary hover:text-primary/80 text-sm font-medium">
+                            查看更多风格
+                        </button>
+                    </div>
+
+                    <!-- 参数调节 -->
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <div class="text-lg font-medium text-gray-900 mb-4">参数调节</div>
+                        <div class="space-y-6">
+                            <div>
+                                <div class="flex justify-between text-sm mb-2">
+                                    <span>创意强度</span>
+                                    <span class="text-primary font-medium">70%</span>
+                                </div>
+                                <input type="range" min="0" max="100" value="70" class="w-full accent-primary">
+                                <div class="flex justify-between text-xs text-gray-500 mt-1">
+                                    <span>保持原图</span>
+                                    <span>自由创作</span>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="text-sm font-medium mb-3">锁定选项</div>
+                                <div class="space-y-2">
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="rounded text-primary focus:ring-primary" checked>
+                                        <span class="ml-2 text-sm">锁定主体</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="rounded text-primary focus:ring-primary">
+                                        <span class="ml-2 text-sm">锁定背景</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="rounded text-primary focus:ring-primary">
+                                        <span class="ml-2 text-sm">锁定颜色</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 创作工具 -->
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <div class="text-lg font-medium text-gray-900 mb-4">创作工具</div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <button class="border border-gray-200 hover:border-primary rounded-lg p-3 text-center transition-all">
+                                <i class="fa fa-users text-xl text-gray-600 mb-1"></i>
+                                <div class="text-xs">邀请共创</div>
+                            </button>
+                            <button class="border border-gray-200 hover:border-primary rounded-lg p-3 text-center transition-all">
+                                <i class="fa fa-film text-xl text-gray-600 mb-1"></i>
+                                <div class="text-xs">生成过程视频</div>
+                            </button>
+                            <button class="border border-gray-200 hover:border-primary rounded-lg p-3 text-center transition-all">
+                                <i class="fa fa-share-alt text-xl text-gray-600 mb-1"></i>
+                                <div class="text-xs">分享作品</div>
+                            </button>
+                            <button class="border border-gray-200 hover:border-primary rounded-lg p-3 text-center transition-all">
+                                <i class="fa fa-upload text-xl text-gray-600 mb-1"></i>
+                                <div class="text-xs">发布到社区</div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 社区页面 -->
+    <div id="community-page" class="page hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="flex items-center justify-between mb-8">
+                <h2 class="text-2xl font-bold text-gray-900">创意社区</h2>
+                <div class="flex gap-3">
+                    <div class="relative">
+                        <input type="text" placeholder="搜索作品、用户、标签" class="w-64 border border-gray-300 rounded-lg pl-10 pr-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                        <i class="fa fa-search absolute left-3 top-3 text-gray-400"></i>
+                    </div>
+                    <button class="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-lg font-medium transition-all" onclick="showPage('create')">
+                        <i class="fa fa-plus mr-1"></i> 发布作品
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex gap-2 mb-6 overflow-x-auto pb-2 scrollbar-hide">
+                <button class="bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">全部</button>
+                <button class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">动漫</button>
+                <button class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">写实</button>
+                <button class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">赛博朋克</button>
+                <button class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">水墨</button>
+                <button class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">创意设计</button>
+                <button class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">梗图</button>
+                <button class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">产品设计</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <div class="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all cursor-pointer group">
+                    <div class="aspect-[4/3] overflow-hidden relative">
+                        <img src="https://picsum.photos/seed/comm1/400/300" alt="作品" class="w-full h-full object-cover group-hover:scale-105 transition-all duration-300">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-all flex items-end p-4">
+                            <div class="text-white">
+                                <div class="flex items-center gap-2 mb-2">
+                                    <button class="bg-white/20 hover:bg-white/30 backdrop-blur-sm p-2 rounded-full">
+                                        <i class="fa fa-heart text-white"></i>
+                                    </button>
+                                    <button class="bg-white/20 hover:bg-white/30 backdrop-blur-sm p-2 rounded-full">
+                                        <i class="fa fa-download text-white"></i>
+                                    </button>
+                                    <button class="bg-white/20 hover:bg-white/30 backdrop-blur-sm p-2 rounded-full">
+                                        <i class="fa fa-share text-white"></i>
+                                    </button>
+                                </div>
+                                <div class="text-sm">点击查看详情</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-medium mb-2">赛博朋克风城市夜景</h3>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <div class="w-6 h-6 rounded-full bg-gray-200 mr-2"></div>
+                                <span class="text-sm text-gray-600">城市设计师</span>
+                            </div>
+                            <div class="text-sm text-gray-500 flex items-center">
+                                <i class="fa fa-heart mr-1 text-red-500"></i> 2.3k
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all cursor-pointer group">
+                    <div class="aspect-[4/3] overflow-hidden relative">
+                        <img src="https://picsum.photos/seed/comm2/400/300" alt="作品" class="w-full h-full object-cover group-hover:scale-105 transition-all duration-300">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-all flex items-end p-4">
+                            <div class="text-white">
+                                <div class="flex items-center gap-2 mb-2">
+                                    <button class="bg-white/20 hover:bg-white/30 backdrop-blur-sm p-2 rounded-full">
+                                        <i class="fa fa-heart text-white"></i>
+                                    </button>
+                                    <button class="bg-white/20 hover:bg-white/30 backdrop-blur-sm p-2 rounded-full">
+                                        <i class="fa fa-download text-white"></i>
+                                    </button>
+                                    <button class="bg-white/20 hover:bg-white/30 backdrop-blur-sm p-2 rounded-full">
+                                        <i class="fa fa-share text-white"></i>
+                                    </button>
+                                </div>
+                                <div class="text-sm">点击查看详情</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-medium mb-2">动漫风格人物插画</h3>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <div class="w-6 h-6 rounded-full bg-gray-200 mr-2"></div>
+                                <span class="text-sm text-gray-600">二次元爱好者</span>
+                            </div>
+                            <div class="text-sm text-gray-500 flex items-center">
+                                <i class="fa fa-heart mr-1 text-red-500"></i> 4.7k
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all cursor-pointer group">
+                    <div class="aspect-[4/3] overflow-hidden relative">
+                        <img src="https://picsum.photos/seed/comm3/400/300" alt="作品" class="w-full h-full object-cover group-hover:scale-105 transition-all duration-300">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-all flex items-end p-4">
+                            <div class="text-white">
+                                <div class="flex items-center gap-2 mb-2">
+                                    <button class="bg-white/20 hover:bg-white/30 backdrop-blur-sm p-2 rounded-full">
+                                        <i class="fa fa-heart text-white"></i>
+                                    </button>
+                                    <button class="bg-white/20 hover:bg-white/30 backdrop-blur-sm p-2 rounded-full">
+                                        <i class="fa fa-download text-white"></i>
+                                    </button>
+                                    <button class="bg-white/20 hover:bg-white/30 backdrop-blur-sm p-2 rounded-full">
+                                        <i class="fa fa-share text-white"></i>
+                                    </button>
+                                </div>
+                                <div class="text-sm">点击查看详情</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-medium mb-2">中国风水墨山水画</h3>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <div class="w-6 h-6 rounded-full bg-gray-200 mr-2"></div>
+                                <span class="text-sm text-gray-600">水墨画家</span>
+                            </div>
+                            <div class="text-sm text-gray-500 flex items-center">
+                                <i class="fa fa-heart mr-1 text-red-500"></i> 3.1k
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all cursor-pointer group">
+                    <div class="aspect-[4/3] overflow-hidden relative">
+                        <img src="https://picsum.photos/seed/comm4/400/300" alt="作品" class="w-full h-full object-cover group-hover:scale-105 transition-all duration-300">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-all flex items-end p-4">
+                            <div class="text-white">
+                                <div class="flex items-center gap-2 mb-2">
+                                    <button class="bg-white/20 hover:bg-white/30 backdrop-blur-sm p-2 rounded-full">
+                                        <i class="fa fa-heart text-white"></i>
+                                    </button>
+                                    <button class="bg-white/20 hover:bg-white/30 backdrop-blur-sm p-2 rounded-full">
+                                        <i class="fa fa-download text-white"></i>
+                                    </button>
+                                    <button class="bg-white/20 hover:bg-white/30 backdrop-blur-sm p-2 rounded-full">
+                                        <i class="fa fa-share text-white"></i>
+                                    </button>
+                                </div>
+                                <div class="text-sm">点击查看详情</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-medium mb-2">电商产品宣传图</h3>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <div class="w-6 h-6 rounded-full bg-gray-200 mr-2"></div>
+                                <span class="text-sm text-gray-600">电商设计师</span>
+                            </div>
+                            <div class="text-sm text-gray-500 flex items-center">
+                                <i class="fa fa-heart mr-1 text-red-500"></i> 1.8k
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-12 text-center">
+                <button class="border border-gray-300 hover:bg-gray-50 text-gray-700 px-8 py-3 rounded-lg font-medium transition-all">
+                    加载更多作品
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 个人中心 -->
+    <div id="profile-page" class="page hidden">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="bg-white rounded-2xl shadow-sm overflow-hidden mb-8">
+                <div class="h-48 bg-gradient-to-r from-primary to-secondary relative">
+                    <button class="absolute top-4 right-4 bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white px-4 py-2 rounded-lg text-sm font-medium">
+                        <i class="fa fa-edit mr-1"></i> 编辑资料
+                    </button>
+                </div>
+                <div class="px-8 pb-8 relative">
+                    <div class="w-32 h-32 bg-white p-2 rounded-full -mt-16 mb-4">
+                        <div class="w-full h-full bg-gray-200 rounded-full flex items-center justify-center text-4xl">
+                            😊
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h2 class="text-2xl font-bold mb-1">我的昵称</h2>
+                            <p class="text-gray-500 mb-4">喜欢用AI创造一切美好的事物</p>
+                            <div class="flex gap-6">
+                                <div class="text-center">
+                                    <div class="text-xl font-bold">128</div>
+                                    <div class="text-sm text-gray-500">作品</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-xl font-bold">12.5k</div>
+                                    <div class="text-sm text-gray-500">获赞</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-xl font-bold">843</div>
+                                    <div class="text-sm text-gray-500">粉丝</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-xl font-bold">231</div>
+                                    <div class="text-sm text-gray-500">关注</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex gap-3">
+                            <button class="border border-gray-300 hover:bg-gray-50 text-gray-700 px-4 py-2 rounded-lg font-medium transition-all">
+                                <i class="fa fa-cog mr-1"></i> 设置
+                            </button>
+                            <button class="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-lg font-medium transition-all">
+                                <i class="fa fa-crown mr-1"></i> 开通会员
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <div class="border-b border-gray-200 mb-6">
+                    <nav class="flex gap-8">
+                        <a href="#" class="border-primary text-primary border-b-2 pb-4 px-1 font-medium">我的作品</a>
+                        <a href="#" class="border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 border-b-2 pb-4 px-1 font-medium">收藏</a>
+                        <a href="#" class="border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 border-b-2 pb-4 px-1 font-medium">草稿</a>
+                        <a href="#" class="border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 border-b-2 pb-4 px-1 font-medium">创作统计</a>
+                    </nav>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="bg-gray-50 rounded-lg overflow-hidden">
+                        <img src="https://picsum.photos/seed/my1/400/300" alt="我的作品" class="w-full aspect-[4/3] object-cover">
+                        <div class="p-3">
+                            <div class="flex justify-between items-center text-sm">
+                                <span class="font-medium">我的作品1</span>
+                                <div class="flex items-center text-gray-500">
+                                    <i class="fa fa-heart mr-1 text-red-500"></i> 328
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-gray-50 rounded-lg overflow-hidden">
+                        <img src="https://picsum.photos/seed/my2/400/300" alt="我的作品" class="w-full aspect-[4/3] object-cover">
+                        <div class="p-3">
+                            <div class="flex justify-between items-center text-sm">
+                                <span class="font-medium">我的作品2</span>
+                                <div class="flex items-center text-gray-500">
+                                    <i class="fa fa-heart mr-1 text-red-500"></i> 562
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-gray-50 rounded-lg overflow-hidden">
+                        <img src="https://picsum.photos/seed/my3/400/300" alt="我的作品" class="w-full aspect-[4/3] object-cover">
+                        <div class="p-3">
+                            <div class="flex justify-between items-center text-sm">
+                                <span class="font-medium">我的作品3</span>
+                                <div class="flex items-center text-gray-500">
+                                    <i class="fa fa-heart mr-1 text-red-500"></i> 1.2k
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="bg-white border-t border-gray-200 py-12 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 bg-gradient-to-r from-primary to-secondary rounded-lg flex items-center justify-center text-white font-bold text-xl">
+                            🎨
+                        </div>
+                        <span class="ml-2 text-xl font-bold text-gray-900">瞬绘AI</span>
+                    </div>
+                    <p class="text-gray-600 mb-4">让每个人都能通过简单的对话，创造出专业级的视觉内容。</p>
+                    <div class="flex gap-4">
+                        <a href="#" class="text-gray-400 hover:text-gray-500">
+                            <i class="fa fa-weibo text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-gray-500">
+                            <i class="fa fa-wechat text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-gray-500">
+                            <i class="fa fa-github text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-sm font-semibold text-gray-900 uppercase tracking-wider mb-4">产品</h3>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-gray-600 hover:text-primary">功能介绍</a></li>
+                        <li><a href="#" class="text-gray-600 hover:text-primary">价格方案</a></li>
+                        <li><a href="#" class="text-gray-600 hover:text-primary">API服务</a></li>
+                        <li><a href="#" class="text-gray-600 hover:text-primary">企业定制</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-sm font-semibold text-gray-900 uppercase tracking-wider mb-4">资源</h3>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-gray-600 hover:text-primary">使用教程</a></li>
+                        <li><a href="#" class="text-gray-600 hover:text-primary">社区规范</a></li>
+                        <li><a href="#" class="text-gray-600 hover:text-primary">创作者激励</a></li>
+                        <li><a href="#" class="text-gray-600 hover:text-primary">帮助中心</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-sm font-semibold text-gray-900 uppercase tracking-wider mb-4">法律</h3>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-gray-600 hover:text-primary">用户协议</a></li>
+                        <li><a href="#" class="text-gray-600 hover:text-primary">隐私政策</a></li>
+                        <li><a href="#" class="text-gray-600 hover:text-primary">版权说明</a></li>
+                        <li><a href="#" class="text-gray-600 hover:text-primary">联系我们</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-200 mt-12 pt-8 text-center text-gray-500 text-sm">
+                © 2026 瞬绘AI. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 页面切换
+        function showPage(pageName) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.add('hidden');
+            });
+            document.getElementById(`${pageName}-page`).classList.remove('hidden');
+            
+            // 更新导航选中状态
+            document.querySelectorAll('nav a').forEach(link => {
+                link.classList.remove('border-primary', 'text-primary');
+                link.classList.add('border-transparent', 'text-gray-500');
+            });
+            event && event.target.closest('a') && event.target.closest('a').classList.add('border-primary', 'text-primary');
+        }
+
+        // 图片上传处理
+        function handleImageUpload(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('original-image').src = e.target.result;
+                    document.getElementById('generated-image').src = 'https://picsum.photos/seed/generated/600/400';
+                    document.getElementById('upload-area').classList.add('hidden');
+                    document.getElementById('editor-area').classList.remove('hidden');
+                    
+                    // 模拟生成过程
+                    setTimeout(() => {
+                        document.querySelector('#editor-area .text-green-500').innerHTML = '<i class="fa fa-check-circle mr-1"></i> 生成完成';
+                    }, 3000);
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // 默认显示首页
+        showPage('home');
+    </script>
+</body>
+</html>
